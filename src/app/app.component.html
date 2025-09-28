@@ -1,0 +1,22 @@
+<div class="app-container">
+  <header *ngIf="!isAuthPage()" class="app-header">
+    <h1 class="app-title">{{ title }}</h1>
+  </header>
+  
+  <nav *ngIf="!isAuthPage()" class="app-navigation">
+    <div class="nav-container">
+      <a routerLink="/" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">👥</span>
+        Employee List
+      </a>
+      <a routerLink="/add" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">➕</span>
+        Add Employee
+      </a>
+    </div>
+  </nav>
+  
+  <main class="app-content" [class.auth-content]="isAuthPage()">
+    <router-outlet></router-outlet>
+  </main>
+</div>

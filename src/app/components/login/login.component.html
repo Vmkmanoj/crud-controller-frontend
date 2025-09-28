@@ -1,0 +1,73 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1 class="login-title">Admin Login</h1>
+      <p class="login-subtitle">Access Employee Management System</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form" #loginForm="ngForm">
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input
+          id="username"
+          type="text"
+          [(ngModel)]="credentials.username"
+          name="username"
+          placeholder="Enter your username"
+          class="form-input"
+          (input)="clearError()"
+          required
+          autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="password-input-container">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="credentials.password"
+            name="password"
+            placeholder="Enter your password"
+            class="form-input password-input"
+            (input)="clearError()"
+            required
+            autocomplete="current-password">
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="login-btn"
+        [disabled]="isLoading || !loginForm.form.valid">
+        <span *ngIf="!isLoading">Login</span>
+        <span *ngIf="isLoading" class="loading-content">
+          <span class="loading-spinner"></span>
+          Logging in...
+        </span>
+      </button>
+    </form>
+
+      
+      <div class="register-link-section">
+        <p class="register-link-text">
+          Don't have an account? 
+          <a routerLink="/register" class="register-link-btn">
+            Create one here
+          </a>
+        </p>
+      </div>
+   
+  </div>
+</div>

@@ -1,0 +1,125 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <h1 class="register-title">Create Account</h1>
+      <p class="register-subtitle">Join the Employee Management System</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="register-form" #registerForm="ngForm">
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="successMessage" class="success-message">
+        {{ successMessage }}
+      </div>
+
+      <div class="form-group">
+        <label for="fullName" class="form-label">Full Name</label>
+        <input
+          id="fullName"
+          type="text"
+          [(ngModel)]="credentials.fullName"
+          name="fullName"
+          placeholder="Enter your full name"
+          class="form-input"
+          (input)="clearError()"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input
+          id="username"
+          type="text"
+          [(ngModel)]="credentials.username"
+          name="username"
+          placeholder="Choose a username"
+          class="form-input"
+          (input)="clearError()"
+          required
+          autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="credentials.email"
+          name="email"
+          placeholder="Enter your email address"
+          class="form-input"
+          (input)="clearError()"
+          required
+          autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <div class="password-input-container">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="credentials.password"
+            name="password"
+            placeholder="Create a password"
+            class="form-input password-input"
+            (input)="clearError()"
+            required
+            autocomplete="new-password">
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword" class="form-label">Confirm Password</label>
+        <div class="password-input-container">
+          <input
+            id="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="credentials.confirmPassword"
+            name="confirmPassword"
+            placeholder="Confirm your password"
+            class="form-input password-input"
+            (input)="clearError()"
+            required
+            autocomplete="new-password">
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="toggleConfirmPasswordVisibility()"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+            {{ showConfirmPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="register-btn"
+        [disabled]="isLoading || !registerForm.form.valid">
+        <span *ngIf="!isLoading">Create Account</span>
+        <span *ngIf="isLoading" class="loading-content">
+          <span class="loading-spinner"></span>
+          Creating Account...
+        </span>
+      </button>
+    </form>
+
+    <div class="register-footer">
+      <p class="login-link-text">
+        Already have an account? 
+        <button (click)="goToLogin()" class="login-link-btn">
+          Sign in here
+        </button>
+      </p>
+    </div>
+  </div>
+</div>

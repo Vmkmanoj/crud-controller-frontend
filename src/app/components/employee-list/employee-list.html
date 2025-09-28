@@ -1,0 +1,182 @@
+<div class="employee-list-container">
+  <div class="employee-list-header">
+    <div class="header-content">
+      <h1 class="employee-list-title">Employee Management</h1>
+      <p class="header-subtitle">Manage your team members efficiently</p>
+    </div>
+        <div class="header-actions">
+          <a *ngIf="isAdmin()" routerLink="/add" class="add-employee-btn">
+            Add Employee
+          </a>
+          <div class="user-info">
+            <span class="welcome-text">Welcome, {{ getCurrentUser() }}</span>
+            <span *ngIf="isAdmin()" class="role-badge admin-badge">Admin</span>
+            <span *ngIf="!isAdmin()" class="role-badge user-badge">User</span>
+            <button (click)="logout()" class="logout-btn" title="Logout">
+              Logout
+            </button>
+          </div>
+        </div>
+  </div>
+  
+  <div class="search-container">
+    <div class="search-bar">
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearchChange()"
+        placeholder="Search by name..."
+        class="search-input"
+      >
+      <button 
+        *ngIf="searchTerm" 
+        (click)="clearSearch()" 
+        class="clear-search-btn"
+        title="Clear search"
+      >
+        Clear
+      </button>
+    </div>
+    <div *ngIf="searchTerm" class="search-info">
+      Showing results for "{{ searchTerm }}"
+    </div>
+  </div>
+  
+  <div *ngIf="employees.length === 0" class="no-employees">
+    <div class="no-employees-content">
+      <h3>No employees found</h3>
+      <p>Start building your team by adding your first employee.</p>
+    </div>
+  </div>
+  
+  <div *ngIf="employees.length > 0" class="employees-grid">
+    <div *ngFor="let emp of employees" class="employee-card" (click)="showEmployeeDetails(emp)">
+      <div class="employee-header">
+        <div class="employee-avatar">
+          {{ emp.name.charAt(0).toUpperCase() }}
+        </div>
+        <div class="employee-info">
+          <h3 class="employee-name">{{ emp.name }}</h3>
+          <p class="employee-position">{{ emp.position }}</p>
+        </div>
+      </div>
+      <div class="employee-details">
+        <p class="employee-email">{{ emp.email }}</p>
+        <div class="employee-location" *ngIf="emp.address || emp.city || emp.country">
+          <p class="location-text">
+            <span *ngIf="emp.address">{{ emp.address }}</span>
+            <span *ngIf="emp.address && (emp.city || emp.country)">, </span>
+            <span *ngIf="emp.city">{{ emp.city }}</span>
+            <span *ngIf="emp.city && emp.country">, </span>
+            <span *ngIf="emp.country">{{ emp.country }}</span>
+          </p>
+        </div>
+        <p class="employee-id">ID: {{ emp._id?.substring(0, 8) }}...</p>
+      </div>
+      <div class="employee-actions" (click)="$event.stopPropagation()">
+        <a [routerLink]="['/edit', emp._id]" class="action-btn edit-btn">Edit</a>
+        <button (click)="deleteEmployee(emp._id!, emp.name)" class="action-btn delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Dialog -->
+<div *ngIf="showDeleteConfirm" class="confirmation-overlay">
+  <div class="confirmation-dialog">
+    <div class="confirmation-header">
+      <h3>⚠️ Confirm Deletion</h3>
+    </div>
+    <div class="confirmation-body">
+      <p>Are you sure you want to delete this employee?</p>
+      <div class="employee-info">
+        <strong>{{ employeeToDelete?.name }}</strong>
+      </div>
+      <p class="warning-text">This action cannot be undone!</p>
+    </div>
+    <div class="confirmation-actions">
+      <button (click)="cancelDelete()" class="cancel-btn">❌ Cancel</button>
+      <button (click)="confirmDelete()" class="confirm-delete-btn">🗑️ Delete Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Employee Details Modal -->
+<div *ngIf="showEmployeeModal" class="employee-modal-overlay" (click)="closeEmployeeModal()">
+  <div class="employee-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Employee Details</h2>
+      <button (click)="closeEmployeeModal()" class="close-btn" title="Close">
+        ×
+      </button>
+    </div>
+    
+    <div *ngIf="selectedEmployee" class="modal-content">
+      <div class="employee-profile">
+        <div class="profile-avatar">
+          {{ selectedEmployee.name.charAt(0).toUpperCase() }}
+        </div>
+        <div class="profile-info">
+          <h3 class="profile-name">{{ selectedEmployee.name }}</h3>
+          <p class="profile-position">{{ selectedEmployee.position }}</p>
+        </div>
+      </div>
+      
+      <div class="employee-details-grid">
+        <div class="detail-item">
+          <label>Full Name</label>
+          <p>{{ selectedEmployee.name }}</p>
+        </div>
+        
+        <div class="detail-item">
+          <label>Email Address</label>
+          <p>{{ selectedEmployee.email }}</p>
+        </div>
+        
+        <div class="detail-item">
+          <label>Position</label>
+          <p>{{ selectedEmployee.position }}</p>
+        </div>
+        
+        <div class="detail-item" *ngIf="selectedEmployee.address">
+          <label>Home Address</label>
+          <p>{{ selectedEmployee.address }}</p>
+        </div>
+        
+        <div class="detail-item" *ngIf="selectedEmployee.city">
+          <label>City</label>
+          <p>{{ selectedEmployee.city }}</p>
+        </div>
+        
+        <div class="detail-item" *ngIf="selectedEmployee.country">
+          <label>Country</label>
+          <p>{{ selectedEmployee.country }}</p>
+        </div>
+        
+        <div class="detail-item">
+          <label>Employee ID</label>
+          <p class="employee-id-full">{{ selectedEmployee._id }}</p>
+        </div>
+        
+        <div class="detail-item" *ngIf="selectedEmployee.createdAt">
+          <label>Created</label>
+          <p>{{ selectedEmployee.createdAt | date:'medium' }}</p>
+        </div>
+        
+        <div class="detail-item" *ngIf="selectedEmployee.updatedAt">
+          <label>Last Updated</label>
+          <p>{{ selectedEmployee.updatedAt | date:'medium' }}</p>
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <a [routerLink]="['/edit', selectedEmployee._id]" class="modal-btn edit-btn" (click)="closeEmployeeModal()">
+          Edit Employee
+        </a>
+        <button (click)="deleteEmployee(selectedEmployee._id!, selectedEmployee.name); closeEmployeeModal()" class="modal-btn delete-btn">
+          Delete Employee
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
