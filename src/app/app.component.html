@@ -13,6 +13,10 @@
         <span class="nav-icon">➕</span>
         Add Employee
       </a>
+      <a *ngIf="isAdmin()" routerLink="/admin/users" routerLinkActive="active" class="nav-link admin-link">
+        <span class="nav-icon">👑</span>
+        All Users
+      </a>
     </div>
   </nav>
   

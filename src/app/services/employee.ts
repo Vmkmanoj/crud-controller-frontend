@@ -19,7 +19,7 @@ export interface Employee {
   providedIn: 'root'
 })
 export class EmployeeService {
-  private apiUrl = 'https://crud-controller-backend.vercel.app/api/employees';
+  private apiUrl = 'http://localhost:3000/api/employees';
 
   constructor(private http: HttpClient) {}
 
